@@ -7,8 +7,17 @@ button{background:none;border:none;padding:0;cursor:pointer}
 a:hover,button:hover{color:var(--gold)}
 svg{width:20px;height:20px}
 .out{rotate:-45deg;width:17px}
-header,nav,.row,footer,.controls{display:flex;align-items:center;justify-content:space-between}
-header{height:88px}
+header .wrap,nav,.row,footer,.controls{display:flex;align-items:center;justify-content:space-between}
+html{--header-height:88px;scroll-padding-top:var(--header-height)}
+header{
+  position:sticky;
+  top:0;
+  z-index:4;
+  background:var(--ink);
+  box-shadow:0 1px var(--edge);
+}
+header .wrap{height:var(--header-height)}
+#feed,#about{scroll-margin-top:24px}
 .brand{font:600 38px/1 var(--hand);letter-spacing:-.02em;white-space:nowrap}
 nav{gap:42px;font-weight:500}
 /* Keep the full hit area and focus outline outside the painted layers. */
@@ -98,7 +107,7 @@ h2{font:650 clamp(34px,3.5vw,50px)/1.1 var(--display);letter-spacing:-.018em}
   max-width:540px;
   margin:32px 0 8px;
 }
-:is(.feed-frame,.tile)::before,:is(.feed-frame,.tile)::after{
+:is(.feed-frame,.tile,.art-frame)::before,:is(.feed-frame,.tile,.art-frame)::after{
   content:"";
   position:absolute;
   pointer-events:none;
@@ -114,7 +123,7 @@ h2{font:650 clamp(34px,3.5vw,50px)/1.1 var(--display);letter-spacing:-.018em}
     99.25% 98.9%, 99% 71%, 99.3% 30%, 98.9% .88%, 57% .95%, 1% 1%
   );
 }
-:is(.feed-frame,.tile)::after{
+:is(.feed-frame,.tile,.art-frame)::after{
   inset:calc(var(--frame-inset,-9px) - 2px);
   opacity:.42;
   transform:rotate(-.45deg);
@@ -134,15 +143,20 @@ h2{font:650 clamp(34px,3.5vw,50px)/1.1 var(--display);letter-spacing:-.018em}
   .feed-frame iframe{--profile-height:158px}
 }
 footer{padding:30px 0;color:#c9cfdd;font-size:14px}
-dialog{padding:0;border:none;background:none;color:white;overflow:visible}
+dialog{padding:52px 0 16px;max-height:100dvh;border:none;background:none;color:white;overflow:visible}
 dialog::backdrop{background:#020611e8}
-dialog div{width:min(86vw,65vh,540px);border-radius:10px}
-dialog button{position:absolute;right:0;bottom:100%;font-size:36px}
+.art-frame{
+  position:relative;
+  width:min(86vw,65vh,540px);
+  width:min(86vw,65dvh,calc((100dvh - 96px) * 229 / 260),540px);
+  border-radius:4px;
+}
+dialog button{position:absolute;right:-10px;top:-6px;font-size:36px;width:44px;height:44px;justify-content:center}
 @media(max-width:850px){
 .wrap{width:90%}nav{gap:20px}.grid{gap:21px}.intro p{font-size:16px}.stage{width:62vw;right:-5vw;bottom:11%}.lower{gap:5%}
 }
 @media(max-width:700px){
-header{height:70px}.brand{font-size:28px;gap:5px}.brand img{width:32px}nav{gap:15px;font-size:14px}.social{padding:9px}.social span,.social .out{display:none}
+html{--header-height:70px}.brand{font-size:28px;gap:5px}.brand img{width:32px}nav{gap:15px;font-size:14px}.social{padding:9px}.social span,.social .out{display:none}
 .intro{padding:42px 0 78vw}.label{font-size:10px;letter-spacing:2px}h1{font-size:15.6vw;margin:16px 0 26px}.intro p{width:100%;max-width:370px}.cta{margin-top:20px;padding:13px 21px;font-size:14px}
 .stage{width:100%;bottom:-3%;right:0;mask-image:linear-gradient(90deg,transparent,#000 25%,#000 96%,transparent)}
 .slide{bottom:0;mask-image:linear-gradient(transparent 19%,#000 46%,#000 83%,transparent 98%)}
@@ -170,7 +184,6 @@ header{height:70px}.brand{font-size:28px;gap:5px}.brand img{width:32px}nav{gap:1
 .skip:focus{position:fixed;top:10px;left:10px;z-index:5;background:var(--ink);padding:12px}
 :focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 nav a,.row a,#feed a,footer a{min-height:32px}
-dialog button{width:44px;height:44px;justify-content:center}
 .controls{background:#080e1dd9;border-radius:6px}
 @media(prefers-reduced-motion:reduce){
  .slide,.tile{transition:none}

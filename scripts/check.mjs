@@ -41,10 +41,27 @@ try {
     assert(response.ok() && response.headers()['content-type'].startsWith('image/'),path);
   }
   await page.addScriptTag({content:axe.source});
-  for(const width of [1440,768,390,320]){
-    await page.setViewportSize({width,height:900});
+  for(const width of [1440,768,390,320,844]){
+    await page.setViewportSize({width,height:width===844 ? 390 : 900});
     await page.evaluate(()=>document.fonts.ready);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    for(const id of ['about','work']){
+      await page.locator(`nav a[href="#${id}"]`).click();
+      const header = await page.locator('header').boundingBox();
+      const heading = await page.locator(`#${id} h2`).boundingBox();
+      assert.equal(header.y,0);
+      assert(heading.y>=header.height && heading.y<page.viewportSize().height);
+    }
+    await page.locator('.tile').first().click();
+    const frame = page.locator('dialog .art-frame');
+    assert(await frame.evaluate(el=>getComputedStyle(el,'::before').clipPath.startsWith('polygon')));
+    const box = await frame.boundingBox();
+    assert(box.y+box.height+12<=page.viewportSize().height);
+    const close = page.getByRole('button',{name:'Close artwork'});
+    const button = await close.boundingBox();
+    assert(button.y>=0 && button.y+button.height<=box.y-10);
+    await close.click();
+    assert(!await frame.isVisible());
     await page.locator('.tile').first().scrollIntoViewIfNeeded();
     await page.locator('.tile img').first().evaluate(img=>img.decode());
     if(!live) await page.screenshot({path:'/tmp/ra-'+width+'.png',fullPage:true});
