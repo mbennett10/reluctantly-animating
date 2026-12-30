@@ -18,8 +18,12 @@ const frame = ([name]: typeof art[number]) => `background-image:url(${base}/art/
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
+{import.meta.env.PROD && (
+  <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-P66V3LJW"></script>
+)}
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Reluctantly Animating — Katie Bennett</title>
+<link rel="canonical" href={Astro.site?.href}/>
 <meta name="description" content="Explore Katie Bennett’s 2D animation, character art and digital illustrations, including recent posts from @reluctantlyanimating."/>
 <link rel="icon" href={base+'/moon.svg'}/>
 </head>
