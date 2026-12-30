@@ -68,7 +68,37 @@ import { art } from '../artwork';
 </section></div>
 </main>
 <footer class="wrap">© {new Date().getFullYear()} Katie Bennett<a href="#top">Back to top ↑</a></footer>
-<dialog aria-label="Enlarged artwork"><button aria-label="Close artwork">×</button><div class="art-frame"></div></dialog>
+<dialog aria-label="Selected work">
+  <svg class="symbols" aria-hidden="true">
+    <symbol id="sketched-box" viewBox="0 0 48 48">
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <path stroke-width="1.6" d="M2 4Q22 2 45 3L44.5 24 45 44Q26 43 3 45L3.6 22 3 3"/>
+        <path opacity=".63" stroke-width=".8" d="M1 2L31 3M46 1L45 30M47 45L18 44M2 47L2 17"/>
+      </g>
+    </symbol>
+    <symbol id="sketched-arrow" viewBox="0 0 32 32">
+      <path fill="currentColor" d="M2 16Q10 14 24 15L15 6Q14 4 17 5L30 16Q24 20 16 28Q14 29 15 26L24 17Q8 19 2 16M10 19L22 17 19 18Z"/>
+    </symbol>
+  </svg>
+  <button class="dismiss" aria-label="Close artwork">
+    <svg class="outline" aria-hidden="true"><use href="#sketched-box"/></svg>
+    <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+      <path d="M5 4Q8 4 14 11L27 26Q28 29 25 27Q14 17 5 6ZM27 4Q29 5 25 10L7 28Q3 29 6 25L17 13Q23 6 27 4"/>
+      <path d="M4 7L15 18 11 15ZM26 8L19 17 22 14Z"/>
+    </svg>
+  </button>
+  <div class="art-frame"></div>
+  <button class="prev" aria-label="Previous selected artwork">
+    <svg class="outline" aria-hidden="true"><use href="#sketched-box"/></svg>
+    <svg aria-hidden="true"><use href="#sketched-arrow"/></svg>
+  </button>
+  <span class="position" aria-hidden="true"></span>
+  <span class="sr" role="status"></span>
+  <button class="next" aria-label="Next selected artwork">
+    <svg class="outline" aria-hidden="true"><use href="#sketched-box"/></svg>
+    <svg aria-hidden="true"><use href="#sketched-arrow"/></svg>
+  </button>
+</dialog>
 <script>
 const slides = [...document.querySelectorAll('.slide')];
 let index=0;
@@ -82,15 +112,57 @@ document.querySelectorAll('.controls button').forEach((button,i)=>button.addEven
  document.querySelector('#announcement')!.textContent = `Artwork ${index + 1} of ${slides.length}. ${alt}`;
  document.querySelector('#count')!.textContent=String(index+1).padStart(2,'0');
 }));
-const dialog=document.querySelector('dialog')!;
-const picture=dialog.querySelector('div')!;
-document.querySelectorAll<HTMLButtonElement>('.tile').forEach(tile=>tile.onclick=()=>{
- const enlarged = tile.querySelector('img')!.cloneNode() as HTMLImageElement;
- enlarged.loading = 'eager';
- enlarged.sizes = 'min(86vw, 65vh, 540px)';
- picture.replaceChildren(enlarged);
- dialog.showModal();
+const dialog = document.querySelector('dialog')!;
+const picture = dialog.querySelector<HTMLElement>('.art-frame')!;
+const tiles = [...document.querySelectorAll<HTMLButtonElement>('.tile')];
+let current = 0;
+
+function showArtwork(position: number) {
+  current = (position + tiles.length) % tiles.length;
+  const enlarged = tiles[current].querySelector('img')!.cloneNode() as HTMLImageElement;
+  enlarged.loading = 'eager';
+  enlarged.draggable = false;
+  enlarged.sizes = 'min(86vw, 65vh, 540px)';
+  picture.replaceChildren(enlarged);
+  dialog.querySelector('.position')!.textContent = `${current + 1} / ${tiles.length}`;
+  dialog.querySelector('[role="status"]')!.textContent =
+    `Artwork ${current + 1} of ${tiles.length}. ${enlarged.alt}`;
+}
+
+tiles.forEach((tile, i) => tile.addEventListener('click', () => {
+  showArtwork(i);
+  dialog.showModal();
+}));
+dialog.querySelector('.prev')!.addEventListener('click', () => showArtwork(current - 1));
+dialog.querySelector('.next')!.addEventListener('click', () => showArtwork(current + 1));
+dialog.querySelector('.dismiss')!.addEventListener('click', () => dialog.close());
+dialog.addEventListener('click', event => {
+  if (event.target === dialog) dialog.close();
 });
-dialog.onclick=e=>{if(e.target instanceof Node && !picture.contains(e.target))dialog.close()};
+dialog.addEventListener('keydown', event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    showArtwork(current + (event.key === 'ArrowRight' ? 1 : -1));
+  }
+});
+
+// Ignore taps, vertical gestures and multi-touch zoom.
+let swipe: Touch | undefined;
+picture.addEventListener('touchstart', event => {
+  swipe = event.touches.length === 1 ? event.touches[0] : undefined;
+}, { passive: true });
+picture.addEventListener('touchcancel', () => { swipe = undefined; });
+picture.addEventListener('touchend', event => {
+  const start = swipe;
+  swipe = undefined;
+  if (!start || event.touches.length) return;
+  const end = event.changedTouches[0];
+  const dx = end.clientX - start.clientX;
+  const dy = end.clientY - start.clientY;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+    showArtwork(current + (dx < 0 ? 1 : -1));
+  }
+});
 </script>
 </body></html>

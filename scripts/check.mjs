@@ -60,6 +60,36 @@ try {
     const close = page.getByRole('button',{name:'Close artwork'});
     const button = await close.boundingBox();
     assert(button.y>=0 && button.y+button.height<=box.y-10);
+    const expectArtwork = async i => {
+      assert.equal(await frame.locator('img').getAttribute('alt'),await page.locator('.tile img').nth(i).getAttribute('alt'));
+      assert.equal(await page.locator('dialog .position').innerText(), `${i+1} / 4`);
+    };
+    await frame.locator('img').evaluate(img=>img.decode());
+    if(!live) await page.screenshot({path:'/tmp/ra-dialog-'+width+'.png'});
+    await page.locator('dialog .prev').click();
+    await expectArtwork(3);
+    await page.locator('dialog .next').click();
+    await expectArtwork(0);
+    await page.keyboard.press('ArrowRight');
+    await expectArtwork(1);
+    await page.keyboard.press('ArrowLeft');
+    await expectArtwork(0);
+    if(width===390){
+      const touch=await page.context().newCDPSession(page);
+      const swipe=async (delta) => {
+        const point={x:width/2,y:box.y+box.height/2};
+        await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+        await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...point,x:point.x+delta}]});
+        await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+      };
+      await swipe(-100);
+      await expectArtwork(1);
+      await swipe(100);
+      await expectArtwork(0);
+      await swipe(8);
+      await expectArtwork(0);
+      await touch.detach();
+    }
     await close.click();
     assert(!await frame.isVisible());
     await page.locator('.tile').first().scrollIntoViewIfNeeded();
