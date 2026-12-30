@@ -1,0 +1,52 @@
+---
+import { art, imageUrls } from './artwork';
+const { instagram } = Astro.props;
+const site = Astro.site!;
+const url = site.href;
+const name = 'Reluctantly Animating';
+const title = 'Katie Bennett | 2D Animator & Illustrator — Reluctantly Animating';
+const description = 'Explore Katie Bennett’s 2D animation, character art and digital illustrations, including recent work from @reluctantlyanimating.';
+const image = new URL('reluctantly-animating.jpg', site).href;
+const imageAlt = 'Katie Bennett’s signature and the title Reluctantly Animating beside a figure holding a candle in the dark.';
+const images = await imageUrls(site);
+const artist = { '@id': url + '#artist' };
+const website = { '@id': url + '#website' };
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', ...website, name, url, creator: artist, inLanguage: 'en' },
+    { '@type': 'Person', ...artist, name: 'Katie Bennett', alternateName: name,
+      url, sameAs: [instagram], jobTitle: '2D Animator and Illustrator',
+      knowsAbout: ['2D animation', 'Digital illustration', 'Character design', 'Toon Boom'] },
+    { '@type': 'ProfilePage', '@id': url + '#profile', name: title, description, url,
+      mainEntity: artist, isPartOf: website, inLanguage: 'en',
+      image: images.map((contentUrl, i) => ({
+        '@type': 'ImageObject', contentUrl, caption: art[i].alt, creator: artist,
+        about: { '@type': 'VisualArtwork', creator: artist, artform: 'Digital illustration',
+          description: art[i].alt, image: contentUrl },
+      })) },
+  ],
+};
+---
+<title>{title}</title>
+<meta name="description" content={description}/>
+<link rel="canonical" href={url}/>
+<meta name="theme-color" content="#080e1d"/>
+<meta name="robots" content="max-image-preview:large"/>
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content={name}/>
+<meta property="og:title" content={title}/>
+<meta property="og:description" content={description}/>
+<meta property="og:url" content={url}/>
+<meta property="og:image" content={image}/>
+<meta property="og:image:type" content="image/jpeg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta property="og:image:alt" content={imageAlt}/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content={title}/>
+<meta name="twitter:description" content={description}/>
+<meta name="twitter:image" content={image}/>
+<meta name="twitter:image:alt" content={imageAlt}/>
+<script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')}/>

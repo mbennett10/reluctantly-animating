@@ -1,0 +1,11 @@
+---
+import { Image } from 'astro:assets';
+import { fullSize } from './artwork';
+const { src, alt, featured = false, first = false } = Astro.props;
+const options = fullSize(src);
+const widths = [128, 180, 320, 480, 720, 1024, 1440].filter(w => w < options.width);
+---
+<Image {...options} alt={alt} widths={[...widths, options.width]}
+  sizes={featured ? '(max-width: 700px) 100vw, (max-width: 850px) 62vw, min(53vw, 720px)' :
+    '(max-width: 700px) 45vw, min(22vw, 285px)'}
+  loading={first ? 'eager' : 'lazy'} fetchpriority={first ? 'high' : 'auto'}/>
