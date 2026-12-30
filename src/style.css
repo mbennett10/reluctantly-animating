@@ -122,9 +122,15 @@ h2{font:650 clamp(34px,3.5vw,50px)/1.1 var(--display);letter-spacing:-.018em}
 .feed-frame iframe{
   display:block;
   width:100%;
-  height:calc(82cqw + 144px);
+  /* Instagram's profile header plus two rows of three square posts.
+     Keep native scrolling so its footer remains keyboard-accessible. */
+  --profile-height:147px;
+  height:calc(100cqw * 2 / 3 + var(--profile-height));
   border:0;
   border-radius:4px;
+}
+@container (min-width:480.5px){
+  .feed-frame iframe{--profile-height:158px}
 }
 footer{padding:30px 0;color:#c9cfdd;font-size:14px}
 dialog{padding:0;border:none;background:none;color:white;overflow:visible}
