@@ -30,6 +30,15 @@ import { art } from '../artwork';
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.5" cy="6.7" r="1.25" fill="currentColor"/></symbol>
 <symbol id="arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+    <symbol id="sketched-box" viewBox="0 0 48 48">
+      <g fill="none" stroke="currentColor" stroke-linecap="round">
+        <path stroke-width="1.6" d="M2 4Q22 2 45 3L44.5 24 45 44Q26 43 3 45L3.6 22 3 3"/>
+        <path opacity=".63" stroke-width=".8" d="M1 2L31 3M46 1L45 30M47 45L18 44M2 47L2 17"/>
+      </g>
+    </symbol>
+    <symbol id="sketched-arrow" viewBox="0 0 32 32">
+      <path fill="currentColor" d="M2 16Q10 14 24 15L15 6Q14 4 17 5L30 16Q24 20 16 28Q14 29 15 26L24 17Q8 19 2 16M10 19L22 17 19 18Z"/>
+    </symbol>
 </svg>
 <header><div class="wrap"><a class="brand" href="#top"><img width="43" src={base+'/signature-moon.svg'} alt=""/>Katie Bennett</a>
 <nav aria-label="Primary"><a href="#work">Work</a><a href="#about">About</a><a class="social" href={instagram} aria-label="Katie on Instagram"><svg><use href="#ig"/></svg><span>Instagram</span><svg class="out"><use href="#arrow"/></svg></a></nav></div></header>
@@ -45,7 +54,13 @@ import { art } from '../artwork';
 <p>Hi, I’m Katie Bennett, a 2D animator and illustrator telling stories through characters, light, and motion.</p>
 <a class="cta" href="#work">Explore my work <svg><use href="#arrow"/></svg></a>
 <span class="sr" role="status" id="announcement"></span>
-<div class="controls"><button aria-label="Previous artwork"><svg><use href="#arrow"/></svg></button><span id="count">01</span><span class="line"></span>{String(art.length).padStart(2,"0")}<button aria-label="Next artwork"><svg><use href="#arrow"/></svg></button></div>
+<div class="controls"><button aria-label="Previous artwork">
+  <svg class="outline" aria-hidden="true"><use href="#sketched-box"/></svg>
+  <svg aria-hidden="true"><use href="#sketched-arrow"/></svg>
+</button><span id="count">01</span><span class="line"></span>{String(art.length).padStart(2,"0")}<button aria-label="Next artwork">
+  <svg class="outline" aria-hidden="true"><use href="#sketched-box"/></svg>
+  <svg aria-hidden="true"><use href="#sketched-arrow"/></svg>
+</button></div>
 </div>
 </section>
 <section class="wrap work" id="work">
@@ -55,9 +70,9 @@ import { art } from '../artwork';
 <div class="wrap lower">
 <section id="feed"><h2>On Instagram</h2>
 <a href={instagram}>@reluctantlyanimating <svg class="out"><use href="#arrow"/></svg></a>
-<div class="feed-frame">
-<iframe src={instagram+'embed/'} title="Latest Instagram posts by Katie Bennett" loading="lazy" allowfullscreen></iframe>
-</div>
+<div class="feed-frame"><div class="feed-window" tabindex="0" role="region" aria-label="Instagram posts">
+<iframe scrolling="no" src={instagram+'embed/'} title="Latest Instagram posts by Katie Bennett" loading="lazy" allowfullscreen></iframe>
+</div></div>
 </section>
 <section id="about">
 <div class="label">✦ &nbsp; About the artist</div>
@@ -69,17 +84,6 @@ import { art } from '../artwork';
 </main>
 <footer class="wrap">© {new Date().getFullYear()} Katie Bennett<a href="#top">Back to top ↑</a></footer>
 <dialog aria-label="Selected work">
-  <svg class="symbols" aria-hidden="true">
-    <symbol id="sketched-box" viewBox="0 0 48 48">
-      <g fill="none" stroke="currentColor" stroke-linecap="round">
-        <path stroke-width="1.6" d="M2 4Q22 2 45 3L44.5 24 45 44Q26 43 3 45L3.6 22 3 3"/>
-        <path opacity=".63" stroke-width=".8" d="M1 2L31 3M46 1L45 30M47 45L18 44M2 47L2 17"/>
-      </g>
-    </symbol>
-    <symbol id="sketched-arrow" viewBox="0 0 32 32">
-      <path fill="currentColor" d="M2 16Q10 14 24 15L15 6Q14 4 17 5L30 16Q24 20 16 28Q14 29 15 26L24 17Q8 19 2 16M10 19L22 17 19 18Z"/>
-    </symbol>
-  </svg>
   <button class="dismiss" aria-label="Close artwork">
     <svg class="outline" aria-hidden="true"><use href="#sketched-box"/></svg>
     <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
@@ -102,8 +106,8 @@ import { art } from '../artwork';
 <script>
 const slides = [...document.querySelectorAll('.slide')];
 let index=0;
-document.querySelectorAll('.controls button').forEach((button,i)=>button.addEventListener('click',()=>{
- index=(index+(i?1:-1)+slides.length)%slides.length;
+function moveHero(step: number) {
+ index=(index+step+slides.length)%slides.length;
  slides.forEach((slide,j)=>{
  slide.classList.toggle('active',j===index);
  slide.setAttribute('aria-hidden',String(j!==index));
@@ -111,7 +115,10 @@ document.querySelectorAll('.controls button').forEach((button,i)=>button.addEven
  const alt = slides[index].querySelector('img')!.alt;
  document.querySelector('#announcement')!.textContent = `Artwork ${index + 1} of ${slides.length}. ${alt}`;
  document.querySelector('#count')!.textContent=String(index+1).padStart(2,'0');
-}));
+}
+document.querySelectorAll('.controls button').forEach((button,i) =>
+  button.addEventListener('click', () => moveHero(i ? 1 : -1))
+);
 const dialog = document.querySelector('dialog')!;
 const picture = dialog.querySelector<HTMLElement>('.art-frame')!;
 const tiles = [...document.querySelectorAll<HTMLButtonElement>('.tile')];
@@ -148,21 +155,26 @@ dialog.addEventListener('keydown', event => {
 });
 
 // Ignore taps, vertical gestures and multi-touch zoom.
-let swipe: Touch | undefined;
-picture.addEventListener('touchstart', event => {
-  swipe = event.touches.length === 1 ? event.touches[0] : undefined;
-}, { passive: true });
-picture.addEventListener('touchcancel', () => { swipe = undefined; });
-picture.addEventListener('touchend', event => {
-  const start = swipe;
-  swipe = undefined;
-  if (!start || event.touches.length) return;
-  const end = event.changedTouches[0];
-  const dx = end.clientX - start.clientX;
-  const dy = end.clientY - start.clientY;
-  if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
-    showArtwork(current + (dx < 0 ? 1 : -1));
-  }
-});
+function enableSwipes(element: HTMLElement, move: (step: number) => void) {
+  let swipe: Touch | undefined;
+  element.addEventListener('touchstart', event => {
+    const control = event.target instanceof Element && event.target.closest('a,button');
+    swipe = !control && event.touches.length === 1 ? event.touches[0] : undefined;
+  }, { passive: true });
+  element.addEventListener('touchcancel', () => { swipe = undefined; });
+  element.addEventListener('touchend', event => {
+    const start = swipe;
+    swipe = undefined;
+    if (!start || event.touches.length) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+      move(dx < 0 ? 1 : -1);
+    }
+  });
+}
+enableSwipes(picture, step => showArtwork(current + step));
+enableSwipes(document.querySelector<HTMLElement>('.hero')!, moveHero);
 </script>
 </body></html>

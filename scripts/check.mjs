@@ -76,8 +76,9 @@ try {
     await expectArtwork(0);
     if(width===390){
       const touch=await page.context().newCDPSession(page);
+      let swipeY=box.y+box.height/2;
       const swipe=async (delta) => {
-        const point={x:width/2,y:box.y+box.height/2};
+        const point={x:width/2,y:swipeY};
         await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
         await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{...point,x:point.x+delta}]});
         await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
@@ -88,7 +89,19 @@ try {
       await expectArtwork(0);
       await swipe(8);
       await expectArtwork(0);
+      await close.click();
+      await page.locator('.brand').click();
+      const controls=await page.locator('.controls').boundingBox();
+      swipeY=controls.y-110;
+      await swipe(-100);
+      assert.equal(await page.locator('#count').innerText(),'02');
+      await swipe(100);
+      assert.equal(await page.locator('#count').innerText(),'01');
+      await swipe(8);
+      assert.equal(await page.locator('#count').innerText(),'01');
+      await expectArtwork(0);
       await touch.detach();
+      await page.locator('.tile').first().click();
     }
     await close.click();
     assert(!await frame.isVisible());
