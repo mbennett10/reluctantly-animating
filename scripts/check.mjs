@@ -94,11 +94,11 @@ try {
       const controls=await page.locator('.controls').boundingBox();
       swipeY=controls.y-110;
       await swipe(-100);
-      assert.equal(await page.locator('#count').innerText(),'02');
+      assert.equal(await page.locator('#count').innerText(),'2 / 5');
       await swipe(100);
-      assert.equal(await page.locator('#count').innerText(),'01');
+      assert.equal(await page.locator('#count').innerText(),'1 / 5');
       await swipe(8);
-      assert.equal(await page.locator('#count').innerText(),'01');
+      assert.equal(await page.locator('#count').innerText(),'1 / 5');
       await expectArtwork(0);
       await touch.detach();
       await page.locator('.tile').first().click();
@@ -108,14 +108,22 @@ try {
     await page.locator('.tile').first().scrollIntoViewIfNeeded();
     await page.locator('.tile img').first().evaluate(img=>img.decode());
     if(!live) await page.screenshot({path:'/tmp/ra-'+width+'.png',fullPage:true});
+    const back = page.getByRole('link',{name:'Back to top'});
+    await back.click();
+    assert.equal(await page.evaluate(()=>window.scrollY),0);
+    assert.equal(await page.locator('#count').innerText(),'1 / 5');
+    if(!live && width===320){
+      await page.locator('.controls').screenshot({path:'/tmp/hero-count.png'});
+      await page.locator('footer').screenshot({path:'/tmp/footer-link.png'});
+    }
     const violations=await page.evaluate(async()=> (await window.axe.run(document,{iframes:false})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));
     console.log(width,JSON.stringify(violations));
     if(violations.length) process.exitCode=1;
   }
   await page.getByRole('button',{name:'Next artwork'}).press('Enter');
-  assert.equal(await page.locator('#count').innerText(),'02');
+  assert.equal(await page.locator('#count').innerText(),'2 / 5');
   await page.getByRole('button',{name:'Previous artwork'}).press('Enter');
-  assert.equal(await page.locator('#count').innerText(),'01');
+  assert.equal(await page.locator('#count').innerText(),'1 / 5');
   for(const tile of await page.locator('.tile').all()){
     await tile.press('Enter');
     await page.locator('dialog[open] img').evaluate(img=>img.decode());

@@ -57,7 +57,7 @@ import { art } from '../artwork';
 <div class="controls"><button aria-label="Previous artwork">
   <svg class="outline" aria-hidden="true"><use href="#sketched-box"/></svg>
   <svg aria-hidden="true"><use href="#sketched-arrow"/></svg>
-</button><span id="count">01</span><span class="line"></span>{String(art.length).padStart(2,"0")}<button aria-label="Next artwork">
+</button><span id="count" class="counter">1 / {art.length}</span><button aria-label="Next artwork">
   <svg class="outline" aria-hidden="true"><use href="#sketched-box"/></svg>
   <svg aria-hidden="true"><use href="#sketched-arrow"/></svg>
 </button></div>
@@ -82,7 +82,11 @@ import { art } from '../artwork';
 <a class="cta" href={instagram}>Message me on Instagram <svg class="out"><use href="#arrow"/></svg></a>
 </section></div>
 </main>
-<footer class="wrap">© {new Date().getFullYear()} Katie Bennett<a href="#top">Back to top ↑</a></footer>
+<footer class="wrap">© {new Date().getFullYear()} Katie Bennett<a href="#top">Back to top
+  <span class="top-arrow" aria-hidden="true">
+    <svg class="outline"><use href="#sketched-box"/></svg>
+    <svg><use href="#sketched-arrow"/></svg>
+  </span></a></footer>
 <dialog aria-label="Selected work">
   <button class="dismiss" aria-label="Close artwork">
     <svg class="outline" aria-hidden="true"><use href="#sketched-box"/></svg>
@@ -96,7 +100,7 @@ import { art } from '../artwork';
     <svg class="outline" aria-hidden="true"><use href="#sketched-box"/></svg>
     <svg aria-hidden="true"><use href="#sketched-arrow"/></svg>
   </button>
-  <span class="position" aria-hidden="true"></span>
+  <span class="position counter" aria-hidden="true"></span>
   <span class="sr" role="status"></span>
   <button class="next" aria-label="Next selected artwork">
     <svg class="outline" aria-hidden="true"><use href="#sketched-box"/></svg>
@@ -114,7 +118,7 @@ function moveHero(step: number) {
  });
  const alt = slides[index].querySelector('img')!.alt;
  document.querySelector('#announcement')!.textContent = `Artwork ${index + 1} of ${slides.length}. ${alt}`;
- document.querySelector('#count')!.textContent=String(index+1).padStart(2,'0');
+ document.querySelector('#count')!.textContent = `${index + 1} / ${slides.length}`;
 }
 document.querySelectorAll('.controls button').forEach((button,i) =>
   button.addEventListener('click', () => moveHero(i ? 1 : -1))
