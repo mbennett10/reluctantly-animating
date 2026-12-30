@@ -1,0 +1,20 @@
+{
+  "name": "reluctantly-animating",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.3",
+    "@fontsource-variable/caveat": "^6.0.2",
+    "@fontsource-variable/dm-sans": "^6.0.2",
+    "astro": "^7.5.5",
+    "sharp": "^0.35.6"
+  }
+}
