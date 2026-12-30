@@ -29,7 +29,6 @@ import { art } from '../artwork';
 <a class="skip" href="#main">Skip to content</a>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="ig" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></g><circle cx="17.5" cy="6.7" r="1.25" fill="currentColor"/></symbol>
-<symbol id="arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 12h17m-7-7 7 7-7 7"/></symbol>
     <symbol id="sketched-box" viewBox="0 0 48 48">
       <g fill="none" stroke="currentColor" stroke-linecap="round">
         <path stroke-width="1.6" d="M2 4Q22 2 45 3L44.5 24 45 44Q26 43 3 45L3.6 22 3 3"/>
@@ -41,7 +40,7 @@ import { art } from '../artwork';
     </symbol>
 </svg>
 <header><div class="wrap"><a class="brand" href="#top"><img width="43" src={base+'/signature-moon.svg'} alt=""/>Katie Bennett</a>
-<nav aria-label="Primary"><a href="#work">Work</a><a href="#about">About</a><a class="social" href={instagram} aria-label="Katie on Instagram"><svg><use href="#ig"/></svg><span>Instagram</span><svg class="out"><use href="#arrow"/></svg></a></nav></div></header>
+<nav aria-label="Primary"><a href="#work">Work</a><a href="#about">About</a><a class="social" href={instagram} aria-label="Katie on Instagram"><svg><use href="#ig"/></svg><span>Instagram</span><svg class="out" aria-hidden="true"><use href="#sketched-arrow"/></svg></a></nav></div></header>
 <main id="main" tabindex="-1">
 <section class="hero" aria-label="Featured artwork">
 <div class="stage">
@@ -52,7 +51,7 @@ import { art } from '../artwork';
 <div class="label">2D Animation <b>✦</b> Illustration</div>
 <h1>Reluctantly<br/><span>Animating</span></h1>
 <p>Hi, I’m Katie Bennett, a 2D animator and illustrator telling stories through characters, light, and motion.</p>
-<a class="cta" href="#work">Explore my work <svg><use href="#arrow"/></svg></a>
+<a class="cta" href="#work">Explore my work <svg aria-hidden="true"><use href="#sketched-arrow"/></svg></a>
 <span class="sr" role="status" id="announcement"></span>
 <div class="controls"><button aria-label="Previous artwork">
   <svg class="outline" aria-hidden="true"><use href="#sketched-box"/></svg>
@@ -64,12 +63,12 @@ import { art } from '../artwork';
 </div>
 </section>
 <section class="wrap work" id="work">
-<div class="row"><h2>Selected work</h2><a href="#feed"><svg><use href="#ig"/></svg> Instagram feed <svg class="out"><use href="#arrow"/></svg></a></div>
+<div class="row"><h2>Selected work</h2><a href="#feed"><svg><use href="#ig"/></svg> Instagram feed <svg class="out" aria-hidden="true"><use href="#sketched-arrow"/></svg></a></div>
 <div class="grid">{art.slice(1).map(a=><button class="tile" aria-haspopup="dialog"><span class="sr">Enlarge artwork — </span><Artwork {...a}/></button>)}</div>
 </section>
 <div class="wrap lower">
 <section id="feed"><h2>On Instagram</h2>
-<a href={instagram}>@reluctantlyanimating <svg class="out"><use href="#arrow"/></svg></a>
+<a href={instagram}>@reluctantlyanimating <svg class="out" aria-hidden="true"><use href="#sketched-arrow"/></svg></a>
 <div class="feed-frame"><div class="feed-window" tabindex="0" role="region" aria-label="Instagram posts">
 <iframe scrolling="no" src={instagram+'embed/'} title="Latest Instagram posts by Katie Bennett" loading="lazy" allowfullscreen></iframe>
 </div></div>
@@ -79,7 +78,7 @@ import { art } from '../artwork';
 <h2>Hi, I’m Katie.</h2>
 <p>I draw original characters and fan art, and I’m learning how to tell stories through 2D animation. I work mostly in Toon Boom and hope to animate for film someday.</p>
 <p>I’m finishing my associate degree at Black Hawk College in spring 2027 and transferring to DePaul University in September to study animation.</p>
-<a class="cta" href={instagram}>Message me on Instagram <svg class="out"><use href="#arrow"/></svg></a>
+<a class="cta" href={instagram}>Message me on Instagram <svg class="out" aria-hidden="true"><use href="#sketched-arrow"/></svg></a>
 </section></div>
 </main>
 <footer class="wrap">© {new Date().getFullYear()} Katie Bennett<a href="#top">Back to top

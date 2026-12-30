@@ -6,7 +6,8 @@ a,button{color:inherit;text-decoration:none;display:inline-flex;align-items:cent
 button{background:none;border:none;padding:0;cursor:pointer}
 a:hover,button:hover{color:var(--gold)}
 svg{width:20px;height:20px}
-.out{rotate:-45deg;width:17px}
+.out{rotate:-45deg}
+.cta svg,.social .out{width:24px;height:24px;flex:none}
 header .wrap,nav,.row,footer,.controls{display:flex;align-items:center;justify-content:space-between}
 html{--header-height:88px;scroll-padding-top:var(--header-height)}
 header{
